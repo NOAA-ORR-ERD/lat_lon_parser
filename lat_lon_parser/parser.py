@@ -109,6 +109,12 @@ def parse(string):
     # treat the unicode minus sign like a hyphen-minus:
     string = string.replace('\N{MINUS SIGN}', '-')
 
+    # in "15d 55m 20s" the s is the seconds unit, not South. Only treat it
+    # as a unit when the minutes are marked with m, so "45 12 36S" stays South.
+    string = re.sub(r'(\d\s*m(?:in(?:ute)?s?)?[\s,-]*\d+(?:[.,]\d+)?)'
+                    r'(?:\s*sec(?:ond)?s?|s)(?![a-z])',
+                    r'\1"', string)
+
     # change W and S to a negative value
     negative = -1 if string.endswith(('w', 's')) else 1
     negative = -1 if string.startswith(('-', 'w', 's')) else negative
