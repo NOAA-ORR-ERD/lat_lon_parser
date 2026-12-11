@@ -115,6 +115,10 @@ def parse(string):
                     r'(?:\s*sec(?:ond)?s?|s)(?![a-z])',
                     r'\1"', string)
 
+    # the s of a plural unit word, as in "45 degrees", is not South either
+    string = re.sub(r'(?<![a-z])(deg(?:ree)?|min(?:ute)?|sec(?:ond)?)'
+                    r's(?![a-z])', r'\1', string)
+
     # change W and S to a negative value
     negative = -1 if string.endswith(('w', 's')) else 1
     negative = -1 if string.startswith(('-', 'w', 's')) else negative

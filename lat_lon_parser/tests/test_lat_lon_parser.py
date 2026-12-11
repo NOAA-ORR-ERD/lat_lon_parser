@@ -89,6 +89,16 @@ test_values = [  # decimal degrees
                ("""15d 55m 20 seconds south""", -15.922222222222),
                ("""S 15d 55m 20s""", -15.922222222222),
                ("""-15d 55m 20s""", -15.922222222222),
+               # the s of a plural unit word is not South either
+               ("""45 degrees""", 45.0),
+               ("""45.5 degs""", 45.5),
+               ("""45 degrees 30 minutes""", 45.5),
+               ("""45 deg 30 mins""", 45.5),
+               ("""45° 30' 15 seconds""", 45.504166666667),
+               ("""45° 30' 15 secs""", 45.504166666667),
+               ("""45 degrees S""", -45.0),
+               ("""45 degrees 30 minutes south""", -45.5),
+               ("""-45 degrees""", -45.0),
 
                # space on both ends:
                (""" 088° 53’ 23”   """, 88.889722222222),
