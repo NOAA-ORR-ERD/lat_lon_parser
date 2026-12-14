@@ -74,6 +74,9 @@ import re
 
 from . import lat_long
 
+# the characters that can carry the sign at either end: letters, digits, minus
+_SIGN_CHARS = frozenset('abcdefghijklmnopqrstuvwxyz0123456789-')
+
 
 def parse(string):
     """
@@ -119,9 +122,20 @@ def parse(string):
     string = re.sub(r'(?<![a-z])(deg(?:ree)?|min(?:ute)?|sec(?:ond)?)'
                     r's(?![a-z])', r'\1', string)
 
+    # punctuation at either end, as in "45 30 S," or "(-45.5)", must not hide
+    # the hemisphere or the minus sign. So the sign check skips anything at
+    # the ends that is not a letter, a digit or a minus. (A plain loop: a
+    # regex like [^a-z0-9-]+$ takes quadratic time on long runs of spaces.)
+    start, end = 0, len(string)
+    while start < end and string[start] not in _SIGN_CHARS:
+        start += 1
+    while end > start and string[end - 1] not in _SIGN_CHARS:
+        end -= 1
+    trimmed = string[start:end]
+
     # change W and S to a negative value
-    negative = -1 if string.endswith(('w', 's')) else 1
-    negative = -1 if string.startswith(('-', 'w', 's')) else negative
+    negative = -1 if trimmed.endswith(('w', 's')) else 1
+    negative = -1 if trimmed.startswith(('-', 'w', 's')) else negative
 
     try:
         parts = re.findall(r'\d+(?:[.,]\d+)?', string)
