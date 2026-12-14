@@ -124,7 +124,9 @@ def parse(string):
     negative = -1 if string.startswith(('-', 'w', 's')) else negative
 
     try:
-        parts = re.findall(r'\d+(?:[.,]\d+)?', string)
+        # a decimal point with no zero before it, as in ".5" or "-.25", is
+        # part of the number: ".5" is 0.5, not 5
+        parts = re.findall(r'\d+(?:[.,]\d+)?|(?<![a-z\d])\.\d+', string)
         # to_dec_deg takes at most degrees, minutes and seconds. Anything longer
         # is not a single coordinate: a fourth number would bind to to_dec_deg's
         # max keyword and quietly raise the degree bound, and a fifth raises
