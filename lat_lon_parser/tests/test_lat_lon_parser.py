@@ -185,6 +185,18 @@ test_values = [  # decimal degrees
                (""" "45.5" """, 45.5),
                ("""15d 55m 20s.""", 15.922222222222),
                ("""45 degrees.""", 45.0),
+
+               # scientific notation, as Python prints small floats
+               ("""1e-05""", 1e-05),
+               ("""-1e-05""", -1e-05),
+               ("""2E-3""", 0.002),
+               ("""1.5e-3 W""", -0.0015),
+               ("""1e-7""", 1e-07),
+               ("""45 30 1e-05""", 45.500000002778),
+               ("""15d 55m 1e-05s""", 15.916666669444),
+               # but not when the E may be East
+               ("""45E-30""", 45.5),
+               ("""1E05""", 1.083333333333),
                ]
 
 
@@ -213,6 +225,7 @@ invalid_values = ["some_crap",
                   """45° 12' 36.05" N 100m""",  # trailing altitude
                   "190 0 0 200",  # out of range degrees, with max overridden
                   "2024-01-15 23 25 48",  # date prefix
+                  "1e+16",  # too large
                   ]
 
 
