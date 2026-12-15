@@ -75,7 +75,7 @@ import re
 from . import lat_long
 
 # the characters that can carry the sign at either end: letters, digits, minus
-_SIGN_CHARS = frozenset('abcdefghijklmnopqrstuvwxyz0123456789-')
+_SIGN_CHAR_RE = re.compile(r'[a-z0-9-]')
 
 
 def parse(string):
@@ -124,8 +124,12 @@ def parse(string):
 
     # punctuation at either end, as in "45 30 S," or "(-45.5)", must not hide
     # the hemisphere or the minus sign. So the sign check strips anything at
-    # the ends that is not a letter, a digit or a minus.
-    trimmed = string.strip(''.join(set(string) - _SIGN_CHARS))
+    # the ends that is not a letter, a digit or a minus. (Not str.strip(): its
+    # chars would be every other char in the string, which is slow when there
+    # are many different ones.)
+    first = _SIGN_CHAR_RE.search(string)
+    last = _SIGN_CHAR_RE.search(string[::-1])
+    trimmed = string[first.start():len(string) - last.start()] if first else ''
 
     # change W and S to a negative value
     negative = -1 if trimmed.endswith(('w', 's')) else 1
