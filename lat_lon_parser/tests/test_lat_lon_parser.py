@@ -131,6 +131,14 @@ test_values = [  # decimal degrees
                ("""\N{MINUS SIGN}45° 12' 36.0" """, -45.21),
                ("""\N{MINUS SIGN} 45 12 36.0""", -45.21),
 
+               # other dashes that look like a minus sign:
+               ("""\N{HYPHEN}45.21""", -45.21),
+               ("""\N{NON-BREAKING HYPHEN}45.21""", -45.21),
+               ("""\N{FIGURE DASH}45.21""", -45.21),
+               ("""\N{EN DASH}45° 12' 36.0" """, -45.21),
+               ("""(\N{EN DASH}45.21)""", -45.21),
+               (""" 45\N{EN DASH}32\N{EN DASH}12N """, 45.536666666666667),
+
                # cyrillic number locale
                ('23,43', 23.43),
                ('-45,21', -45.21),

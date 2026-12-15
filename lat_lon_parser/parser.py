@@ -74,6 +74,15 @@ import re
 
 from . import lat_long
 
+# characters that look like a minus sign, read as a hyphen-minus
+_MINUS_LIKE = str.maketrans({
+    '\N{MINUS SIGN}': '-',               # U+2212
+    '\N{HYPHEN}': '-',                   # U+2010
+    '\N{NON-BREAKING HYPHEN}': '-',      # U+2011
+    '\N{FIGURE DASH}': '-',              # U+2012
+    '\N{EN DASH}': '-',                  # U+2013
+})
+
 # the characters that can carry the sign at either end: letters, digits, minus
 _SIGN_CHAR_RE = re.compile(r'[a-z0-9-]')
 
@@ -109,8 +118,9 @@ def parse(string):
     string = string.replace('ю', 's')
     string = string.replace('в', 'e')
     string = string.replace('з', 'w')
-    # treat the unicode minus sign like a hyphen-minus:
-    string = string.replace('\N{MINUS SIGN}', '-')
+    # treat the unicode minus sign and the dashes that look like it as a
+    # hyphen-minus, since any of them can come in with a copy and paste:
+    string = string.translate(_MINUS_LIKE)
 
     # in "15d 55m 20s" the s is the seconds unit, not South. Only treat it
     # as a unit when the minutes are marked with m, so "45 12 36S" stays South.
