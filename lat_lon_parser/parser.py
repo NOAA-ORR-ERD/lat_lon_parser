@@ -74,6 +74,18 @@ import re
 
 from . import lat_long
 
+# characters that look like a minus sign, read as a hyphen-minus
+_MINUS_LIKE = str.maketrans({
+    '\N{MINUS SIGN}': '-',               # U+2212
+    '\N{HYPHEN}': '-',                   # U+2010
+    '\N{NON-BREAKING HYPHEN}': '-',      # U+2011
+    '\N{FIGURE DASH}': '-',              # U+2012
+    '\N{EN DASH}': '-',                  # U+2013
+})
+
+# the characters that can carry the sign at either end: letters, digits, minus
+_SIGN_CHAR_RE = re.compile(r'[a-z0-9-]')
+
 
 def parse(string):
     """
@@ -106,8 +118,9 @@ def parse(string):
     string = string.replace('ю', 's')
     string = string.replace('в', 'e')
     string = string.replace('з', 'w')
-    # treat the unicode minus sign like a hyphen-minus:
-    string = string.replace('\N{MINUS SIGN}', '-')
+    # treat the unicode minus sign and the dashes that look like it as a
+    # hyphen-minus, since any of them can come in with a copy and paste:
+    string = string.translate(_MINUS_LIKE)
 
     # in "15d 55m 20s" the s is the seconds unit, not South. Only treat it
     # as a unit when the minutes are marked with m, so "45 12 36S" stays South.
@@ -119,9 +132,18 @@ def parse(string):
     string = re.sub(r'(?<![a-z])(deg(?:ree)?|min(?:ute)?|sec(?:ond)?)'
                     r's(?![a-z])', r'\1', string)
 
+    # punctuation at either end, as in "45 30 S," or "(-45.5)", must not hide
+    # the hemisphere or the minus sign. So the sign check strips anything at
+    # the ends that is not a letter, a digit or a minus. (Not str.strip(): its
+    # chars would be every other char in the string, which is slow when there
+    # are many different ones.)
+    first = _SIGN_CHAR_RE.search(string)
+    last = _SIGN_CHAR_RE.search(string[::-1])
+    trimmed = string[first.start():len(string) - last.start()] if first else ''
+
     # change W and S to a negative value
-    negative = -1 if string.endswith(('w', 's')) else 1
-    negative = -1 if string.startswith(('-', 'w', 's')) else negative
+    negative = -1 if trimmed.endswith(('w', 's')) else 1
+    negative = -1 if trimmed.startswith(('-', 'w', 's')) else negative
 
     try:
         parts = re.findall(r'\d+(?:[.,]\d+)?', string)
