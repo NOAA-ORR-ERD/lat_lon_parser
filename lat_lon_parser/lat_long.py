@@ -68,11 +68,20 @@ def to_str_dec_deg(d=0, m=0, s=0):
 
 
 def to_str_deg_min(dec_degrees, precision=3):
-    # Round to the printed precision (0.001') before splitting, so that
+    """
+    Convert to deg, min form as a string, e.g.
+
+    -45° 30.000'
+
+    :param dec_degrees: degrees value
+    :param precision=3: number of decimals of the minutes
+    """
+    # Round to the printed precision (0.001' by default) before splitting, so that
     # e.g. 59.9996' carries into the next degree instead of printing 60.000'
     minutes = round(abs(dec_degrees) * 60, precision)
     degrees, minutes = divmod(minutes, 60)
-    return to_str(math.copysign(degrees, dec_degrees), minutes)
+    return to_str(math.copysign(degrees, dec_degrees), minutes,
+                  precision=precision)
 
 
 def to_str_deg_min_sec(dec_degrees, precision=2):
@@ -81,29 +90,36 @@ def to_str_deg_min_sec(dec_degrees, precision=2):
 
     -45° 30' 0.00"
 
-    :param deg: degrees value
-
+    :param dec_degrees: degrees value
+    :param precision=2: number of decimals of the seconds
     """
-    # Round seconds to the printed precision (0.01") before splitting, so that
+    # Round seconds to the printed precision (0.01" by default) before splitting, so that
     # e.g. 59.996" carries into the next minute instead of printing 60.00"
     seconds = round(abs(dec_degrees) * 3600, precision)
     minutes, seconds = divmod(seconds, 60)
     degrees, minutes = divmod(minutes, 60)
-    return to_str(math.copysign(degrees, dec_degrees), minutes, seconds)
+    return to_str(math.copysign(degrees, dec_degrees), minutes, seconds,
+                  precision=precision)
 
 
-def to_str(deg, min=None, sec=None):
+def to_str(deg, min=None, sec=None, precision=None):
     """
     Convert to string form
 
     :param deg: degrees value
     :param min=None: minutes value
     :param sec=None: seconds value
+    :param precision=None: number of decimals of the last value given. The
+                           default is 6 for degrees, 3 for minutes and 2 for
+                           seconds.
     """
     if min is None and sec is None:
-        s = f"{deg:.6f}\xb0"
+        precision = 6 if precision is None else precision
+        s = f"{deg:.{precision}f}\xb0"
     elif sec is None:
-        s = f"{deg:.0f}\xb0 {min:.3f}'"
+        precision = 3 if precision is None else precision
+        s = f"{deg:.0f}\xb0 {min:.{precision}f}'"
     else:
-        s = f"{deg:.0f}\xb0 {min:.0f}' {sec:.2f}\""
+        precision = 2 if precision is None else precision
+        s = f"{deg:.0f}\xb0 {min:.0f}' {sec:.{precision}f}\""
     return s
