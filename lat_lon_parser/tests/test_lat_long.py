@@ -131,6 +131,39 @@ class Test_LatLong:
         assert lat_long.to_str_deg_min_sec(-45.49999999) == '''-45\xb0 30' 0.00"'''
         assert lat_long.to_str_deg_min_sec(0.9999999) == '''1\xb0 0' 0.00"'''
 
+    @pytest.mark.parametrize("precision, expected", [
+        (0, "45\xb0 7'"),
+        (1, "45\xb0 7.4'"),
+        (3, "45\xb0 7.407'"),
+        (6, "45\xb0 7.407407'"),
+    ])
+    def test_DMStringPrecision(self, precision, expected):
+        assert lat_long.to_str_deg_min(45.123456789, precision) == expected
+
+    @pytest.mark.parametrize("precision, expected", [
+        (0, '''45\xb0 7' 24"'''),
+        (1, '''45\xb0 7' 24.4"'''),
+        (2, '''45\xb0 7' 24.44"'''),
+        (5, '''45\xb0 7' 24.44444"'''),
+    ])
+    def test_DMSStringPrecision(self, precision, expected):
+        assert lat_long.to_str_deg_min_sec(45.123456789, precision) == expected
+
+    def test_StringPrecisionCarry(self):
+        # the carry has to happen at the precision that is printed
+        dec_deg = 45 + 59.9996 / 60
+        assert lat_long.to_str_deg_min(dec_deg, 3) == "46\xb0 0.000'"
+        assert lat_long.to_str_deg_min(dec_deg, 4) == "45\xb0 59.9996'"
+
+        dec_deg = 45 + 59 / 60 + 59.996 / 3600
+        assert lat_long.to_str_deg_min_sec(dec_deg, 2) == '''46\xb0 0' 0.00"'''
+        assert lat_long.to_str_deg_min_sec(dec_deg, 3) == '''45\xb0 59' 59.996"'''
+
+    def test_to_strPrecision(self):
+        assert lat_long.to_str(23.45, precision=2) == "23.45\xb0"
+        assert lat_long.to_str(23, 45, precision=1) == "23\xb0 45.0'"
+        assert lat_long.to_str(23, 45, 6.7, precision=1) == '''23\xb0 45' 6.7"'''
+
 close_to_integers = [float('10.' + '9'*i) for i in range(15)]
 close_to_integers.extend(5 + 59 / 60 + float('59.' + '9'*i) / 3600 for i in range(6))
 @pytest.mark.parametrize("dec_deg", close_to_integers)
