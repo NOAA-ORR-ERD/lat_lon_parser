@@ -132,6 +132,8 @@ Functions for converting to various string formats::
   "2° 20.700'"
   >>> to_str_deg_min_sec(-23.1234)
   '-23° 7\' 24.24"'
+  >>> to_str_deg_min_sec(-23.1234, precision=0)
+  '-23° 7\' 24"'
 
   >>> to_str(23.45)
   '23.450000°'
