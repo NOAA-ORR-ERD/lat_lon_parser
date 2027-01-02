@@ -124,7 +124,8 @@ def parse(string):
 
     # in "15d 55m 20s" the s is the seconds unit, not South. Only treat it
     # as a unit when the minutes are marked with m, so "45 12 36S" stays South.
-    string = re.sub(r'(\d\s*m(?:in(?:ute)?s?)?[\s,-]*\d+(?:[.,]\d+)?)'
+    string = re.sub(r'(\d\s*m(?:in(?:ute)?s?)?[\s,-]*'
+                    r'\d+(?:[.,]\d+)?(?:e[-+]\d+)?)'
                     r'(?:\s*sec(?:ond)?s?|s)(?![a-z])',
                     r'\1"', string)
 
@@ -148,7 +149,11 @@ def parse(string):
     try:
         # a decimal point with no zero before it, as in ".5" or "-.25", is
         # part of the number: ".5" is 0.5, not 5
-        parts = re.findall(r'\d+(?:[.,]\d+)?|(?<![a-z\d])\.\d+', string)
+        # "1e-05", which is how Python prints 0.00001, is one number too. Only
+        # with one digit before the point and a signed exponent, as printed
+        # numbers have: the E in "45E-30" or "1E05" may be East.
+        parts = re.findall(r'\d(?:[.,]\d+)?e[-+]\d+'
+                           r'|\d+(?:[.,]\d+)?|(?<![a-z\d])\.\d+', string)
         # to_dec_deg takes at most degrees, minutes and seconds. Anything longer
         # is not a single coordinate: a fourth number would bind to to_dec_deg's
         # max keyword and quietly raise the degree bound, and a fifth raises
